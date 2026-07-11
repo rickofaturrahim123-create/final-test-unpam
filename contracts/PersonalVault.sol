@@ -1,40 +1,94 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @title Time-Locked Personal Vault
-/// @notice TODO: implement deposit(), withdraw(), and extendLock() sesuai spesifikasi di README.md
 contract PersonalVault {
+
+    // Menyimpan alamat pemilik kontrak.
     address public owner;
+
+    // Menyimpan waktu ketika dana sudah boleh diambil.
     uint256 public unlockTime;
 
+    // Event yang dipanggil saat ada ETH yang berhasil disimpan.
     event Deposit(address indexed sender, uint256 amount);
-    event Withdrawal(address indexed owner, uint256 amount);
-    event LockExtended(uint256 previousUnlockTime, uint256 newUnlockTime);
 
+    // Event yang dipanggil saat seluruh saldo berhasil ditarik.
+    event Withdrawal(uint256 amount, uint256 timestamp);
+
+    // Event yang dipanggil saat waktu penguncian diperpanjang.
+    event LockExtended(uint256 newUnlockTime);
+
+    // Error ketika dana masih dalam masa penguncian.
     error FundsLocked();
+
+    // Error ketika pemanggil bukan pemilik kontrak.
     error NotOwner();
+
+    // Error ketika waktu unlock tidak valid.
     error InvalidUnlockTime();
 
-    constructor(uint256 _unlockTime) {
-        // TODO: validate _unlockTime tidak di masa lalu
+    // Modifier agar hanya owner yang dapat menjalankan fungsi tertentu.
+    modifier onlyOwner() {
+        if (msg.sender != owner) {
+            revert NotOwner();
+        }
+        _;
+    }
+
+    // Menginisialisasi owner dan waktu unlock saat kontrak dibuat.
+    constructor(uint256 _unlockTime) payable {
+        require(
+            _unlockTime > block.timestamp,
+            "Unlock time must be in the future"
+        );
+
         owner = msg.sender;
         unlockTime = _unlockTime;
     }
 
-    modifier onlyOwner() {
-        // TODO
-        _;
+    // Menerima ETH dari owner dan mencatatnya sebagai deposit.
+    function deposit() external payable onlyOwner {
+        emit Deposit(msg.sender, msg.value);
     }
 
-    function deposit() external payable {
-        // TODO
-    }
-
+    // Menarik seluruh saldo setelah waktu unlock tercapai.
     function withdraw() external onlyOwner {
-        // TODO
+
+        if (block.timestamp < unlockTime) {
+            revert FundsLocked();
+        }
+
+        uint256 amount = address(this).balance;
+
+        require(amount > 0, "No balance");
+
+        (bool success, ) = payable(owner).call{value: amount}("");
+
+        require(success, "Transfer failed");
+
+        emit Withdrawal(amount, block.timestamp);
     }
 
-    function extendLock(uint256 newTime) external onlyOwner {
-        // TODO
+    // Memperpanjang waktu unlock dan tidak boleh dipersingkat.
+    function extendLock(uint256 newTime)
+        external
+        onlyOwner
+    {
+        if (newTime <= unlockTime) {
+            revert InvalidUnlockTime();
+        }
+
+        unlockTime = newTime;
+
+        emit LockExtended(newTime);
+    }
+
+    // Mengembalikan saldo ETH yang tersimpan di kontrak.
+    function getBalance()
+        external
+        view
+        returns (uint256)
+    {
+        return address(this).balance;
     }
 }
