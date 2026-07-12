@@ -74,10 +74,10 @@ Kontrak `PersonalVault.sol` harus memiliki 3 fungsi inti berikut:
 
 > Isi bagian ini setelah kontrak kalian ter-deploy dan ter-verify di Sepolia.
 
-- **Nama & NIM:**
-- **Contract Address (Sepolia):**
-- **Etherscan Verified Link:**
-- **Unlock Time (deploy awal):**
-- **Tx Hash — Deposit:**
+- **Nama & NIM:Ricko Faturrahim & 241011401060**
+- **Contract Address (Sepolia):0x612f488F5f264f47292C8E95a1543c88c9257599**
+- **Etherscan Verified Link:https://sepolia.etherscan.io/tx/0x2af350579bce59a58d81538fa5173f7c047068d3f0fd02ad4cb553ef105cb2b4**
+- **Unlock Time (deploy awal):0x38674df891b0284f333b1e30fff0e1ad7e589cf8611fbf0cf6fb9f8fabcf985e**
+- **Tx Hash — Deposit:0x2af350579bce59a58d81538fa5173f7c047068d3f0fd02ad4cb553ef105cb2b4**
 - **Tx Hash — Failed Withdrawal (sebelum unlock):**
-- **Tx Hash — Successful Withdrawal (setelah unlock):**
+- **Tx Hash — Successful Withdrawal (setelah unlock):0x66094b69bb31d952d9ab8d55a43e7769594d1b1279f9894127e820b0e273e403**
